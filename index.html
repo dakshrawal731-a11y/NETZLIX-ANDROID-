@@ -1,0 +1,1919 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="NETZLIX — Stream your world.">
+<title>NETZLIX — Stream your world</title>
+<style>
+:root {
+  --nx-bg: #000000;
+  --nx-surface: #121214;
+  --nx-card: #1b1b1f;
+  --nx-elevated: #26262b;
+  --nx-border: #2f2f35;
+  --nx-red: #e50914;
+  --nx-red-dark: #b20710;
+  --nx-green: #46d369;
+  --nx-text: #ffffff;
+  --nx-muted: #a6a6ae;
+  --nx-dim: #73737a;
+  --nx-gold-1: #fff3b0;
+  --nx-gold-2: #ffd700;
+  --nx-gold-3: #d4941c;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --hero-tint: #2b1820;
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; background: var(--nx-bg); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--nx-bg);
+  color: var(--nx-text);
+  font-family: var(--font);
+  overflow-x: hidden;
+  padding-bottom: calc(68px + var(--safe-bottom));
+}
+@media (min-width: 900px) { body { padding-bottom: 0; } }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+img { max-width: 100%; display: block; }
+[hidden], .hidden { display: none !important; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--nx-red); outline-offset: 2px; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #070709; }
+::-webkit-scrollbar-thumb { background: #33333a; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--nx-red); }
+
+/* ===== TOP BAR (Matches "For Axel" Netflix 2024 header) ===== */
+.nx-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 58px;
+  padding: 0 4.5%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(0, 0, 0, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.nx-brand-wrap { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.nx-n-mark {
+  font-size: 26px;
+  font-weight: 950;
+  letter-spacing: -1.6px;
+  color: var(--nx-red);
+  line-height: 1;
+}
+.nx-for-title {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  color: #fff;
+  white-space: nowrap;
+}
+.nx-desk-nav { display: none; align-items: center; gap: 4px; margin-left: 16px; }
+@media (min-width: 900px) { .nx-desk-nav { display: flex; } }
+.nx-desk-nav button {
+  padding: 8px 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #d0d0d6;
+  border-radius: 6px;
+  transition: color 0.16s, background 0.16s;
+}
+.nx-desk-nav button:hover { color: #fff; background: rgba(255,255,255,0.07); }
+.nx-desk-nav button.active { color: #fff; font-weight: 900; }
+.nx-topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.nx-icon-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+  transition: background 0.16s, transform 0.12s;
+}
+.nx-icon-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.nx-icon-btn:active { transform: scale(0.92); }
+.nx-mini-avatar {
+  width: 32px; height: 32px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--nx-red);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 14px;
+  border: 1.5px solid rgba(255,255,255,0.2);
+}
+.nx-mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ===== FILTER PILLS (Series | Films | Categories v) ===== */
+.nx-pill-row {
+  position: relative;
+  z-index: 2;
+  padding: 10px 4.5% 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nx-pill-row::-webkit-scrollbar { display: none; }
+.nx-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(0, 0, 0, 0.35);
+  color: #f3f3f5;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+.nx-pill:hover { background: rgba(255, 255, 255, 0.14); border-color: #fff; }
+.nx-pill.active { background: #fff; border-color: #fff; color: #000; font-weight: 800; }
+.nx-pill-x {
+  width: 32px; height: 32px; padding: 0;
+  justify-content: center;
+  font-size: 15px;
+}
+
+/* ===== VIEWS ===== */
+.nx-view { display: none; }
+.nx-view.active { display: block; animation: viewIn 0.24s ease both; }
+@keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== HOME HERO CARD (Matches Netflix 2024 Framed Poster Card) ===== */
+.nx-hero-zone {
+  position: relative;
+  background: linear-gradient(180deg, var(--hero-tint) 0%, rgba(16, 16, 20, 0.92) 72%, #000000 100%);
+  padding-bottom: 14px;
+  transition: background 0.55s ease;
+}
+.nx-hero-card-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 6px 4.5% 8px;
+}
+.nx-hero-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  height: 500px;
+  margin: 0 auto;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #141418 center 20% / cover no-repeat;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px;
+  cursor: pointer;
+}
+@media (min-width: 860px) {
+  .nx-hero-card {
+    max-width: 100%;
+    height: 460px;
+    padding: 36px 42px;
+    background-position: center 22%;
+  }
+}
+.nx-hero-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.22) 45%, rgba(0,0,0,0.92) 96%);
+}
+@media (min-width: 860px) {
+  .nx-hero-card::before {
+    background:
+      linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.52) 44%, rgba(0,0,0,0.08) 100%),
+      linear-gradient(0deg, rgba(0,0,0,0.88) 0%, transparent 45%);
+  }
+}
+.nx-hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+@media (min-width: 860px) {
+  .nx-hero-content { text-align: left; align-items: flex-start; max-width: 560px; }
+}
+.nx-hero-n-series {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  color: #f0f0f3;
+  text-transform: uppercase;
+}
+.nx-hero-n-series b { color: var(--nx-red); font-size: 16px; letter-spacing: 0; }
+.nx-hero-logo { max-width: min(320px, 76%); max-height: 92px; object-fit: contain; }
+.nx-hero-title {
+  margin: 0;
+  font-size: clamp(28px, 6.2vw, 52px);
+  font-weight: 950;
+  line-height: 1.02;
+  letter-spacing: -1.1px;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9);
+}
+.nx-hero-tags {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #e6e6eb;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+}
+.nx-hero-desc {
+  display: none;
+  margin: 2px 0 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #dcdce2;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (min-width: 860px) { .nx-hero-desc { display: -webkit-box; } }
+.nx-hero-btns {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+@media (min-width: 860px) { .nx-hero-btns { width: auto; display: flex; } }
+
+.nx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 800;
+  transition: transform 0.14s, filter 0.16s, background 0.16s;
+}
+.nx-btn:active { transform: scale(0.96); }
+.nx-btn-white { background: #ffffff; color: #000000; }
+.nx-btn-white:hover { filter: brightness(0.9); }
+.nx-btn-dark { background: rgba(56, 56, 62, 0.88); color: #ffffff; }
+.nx-btn-dark:hover { background: rgba(78, 78, 86, 0.96); }
+.nx-btn-red { background: var(--nx-red); color: #ffffff; }
+.nx-btn-red:hover { background: var(--nx-red-dark); }
+
+/* ===== CONTENT ROWS & CARDS ===== */
+.nx-container { max-width: 1400px; margin: 0 auto; padding: 0 4.5%; }
+.nx-section { margin: 22px 0 26px; }
+.nx-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.nx-section-head h2 { margin: 0; font-size: 18px; font-weight: 850; letter-spacing: -0.2px; }
+.nx-section-link { font-size: 12.5px; color: var(--nx-muted); font-weight: 700; }
+.nx-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 0 12px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.nx-row::-webkit-scrollbar { display: none; }
+
+.nx-card {
+  position: relative;
+  flex: 0 0 118px;
+  aspect-ratio: 2/3;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--nx-card);
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+@media (min-width: 768px) { .nx-card { flex: 0 0 154px; } }
+.nx-card:hover { transform: scale(1.045); z-index: 3; box-shadow: 0 12px 30px rgba(0,0,0,0.8); }
+.nx-card.tall { flex: 0 0 158px; aspect-ratio: 2/3.2; border-radius: 8px; }
+@media (min-width: 768px) { .nx-card.tall { flex: 0 0 198px; } }
+.nx-card img { width: 100%; height: 100%; object-fit: cover; }
+.nx-card-n {
+  position: absolute;
+  top: 6px; left: 7px;
+  color: var(--nx-red);
+  font-size: 16px;
+  font-weight: 950;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+}
+.nx-card-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  background: var(--nx-red);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 850;
+  padding: 2.5px 7px;
+  border-radius: 3px 3px 0 0;
+  white-space: nowrap;
+  letter-spacing: 0.2px;
+}
+.nx-card-fallback {
+  height: 100%;
+  padding: 10px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  background: linear-gradient(155deg, #2b1416, #111);
+}
+.nx-card-prog {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 3px;
+  background: rgba(255,255,255,0.28);
+}
+.nx-card-prog i { display: block; height: 100%; background: var(--nx-red); }
+
+/* TOP 10 OUTLINED NUMBERS (Matches Screenshot 2!) */
+.nx-rank-card {
+  position: relative;
+  flex: 0 0 176px;
+  display: flex;
+  align-items: flex-end;
+  scroll-snap-align: start;
+  cursor: pointer;
+}
+@media (min-width: 768px) { .nx-rank-card { flex: 0 0 218px; } }
+.nx-rank-num {
+  font-size: 118px;
+  font-weight: 950;
+  line-height: 0.78;
+  letter-spacing: -10px;
+  color: #000;
+  -webkit-text-stroke: 2.5px #8a8a93;
+  margin-right: -18px;
+  z-index: 1;
+  user-select: none;
+}
+@media (min-width: 768px) { .nx-rank-num { font-size: 146px; margin-right: -22px; } }
+.nx-rank-card .nx-card { flex: 0 0 110px; width: 110px; z-index: 2; }
+@media (min-width: 768px) { .nx-rank-card .nx-card { flex: 0 0 142px; width: 142px; } }
+
+/* 3-COLUMN SEARCH & GRID (Matches Screenshot 5!) */
+.nx-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  padding: 6px 0 24px;
+}
+@media (min-width: 768px) {
+  .nx-grid-3 { grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 14px; }
+}
+.nx-grid-3 .nx-card { flex: none; width: 100%; }
+
+/* ===== SEARCH BAR ===== */
+.nx-search-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+}
+.nx-search-field {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #27272c;
+  border-radius: 6px;
+  padding: 0 12px;
+  height: 44px;
+}
+.nx-search-field input {
+  flex: 1; min-width: 0;
+  background: none; border: 0; outline: none;
+  font-size: 15px; color: #fff;
+}
+.nx-search-field input::placeholder { color: #8c8c96; }
+
+/* ===== NEW & HOT FEED ===== */
+.nx-hot-card {
+  background: var(--nx-surface);
+  border: 1px solid #24242a;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.nx-hot-banner {
+  aspect-ratio: 16/9;
+  width: 100%;
+  object-fit: cover;
+  background: #1c1c22;
+}
+.nx-hot-body { padding: 14px 16px 16px; }
+.nx-hot-title { margin: 0 0 6px; font-size: 18px; font-weight: 900; }
+.nx-hot-desc { margin: 0 0 12px; font-size: 13px; color: #b9b9c2; line-height: 1.5; }
+.nx-hot-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ===== MY NETZLIX PROFILE HUB ===== */
+.nx-my-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 0 14px;
+  text-align: center;
+}
+.nx-my-avatar {
+  width: 78px; height: 78px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid rgba(255,255,255,0.28);
+  background: var(--nx-red);
+}
+.nx-my-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.nx-my-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 12px;
+  border-bottom: 1px solid #1e1e24;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+}
+.nx-my-menu-item:hover { background: rgba(255,255,255,0.04); }
+
+/* ===== BOTTOM NAV (Exact Netflix 2024: Home | New & Hot | My NETZLIX) ===== */
+.nx-bottom-nav {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 50;
+  height: calc(60px + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: rgba(14, 14, 16, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid #222228;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+}
+@media (min-width: 900px) { .nx-bottom-nav { display: none; } }
+.nx-bnav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 100%;
+  color: #8e8e98;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.nx-bnav-btn.active { color: #ffffff; }
+.nx-bnav-btn svg { width: 22px; height: 22px; }
+.nx-bnav-avatar {
+  width: 22px; height: 22px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1.5px solid transparent;
+  background: var(--nx-red);
+}
+.nx-bnav-btn.active .nx-bnav-avatar { border-color: #fff; }
+.nx-bnav-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ===== FULLSCREEN CATEGORIES OVERLAY (Matches Screenshot 3!) ===== */
+.nx-cat-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  background: rgba(12, 16, 18, 0.88);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  padding: 58px 20px 110px;
+}
+.nx-cat-overlay.show { display: flex; animation: viewIn 0.22s ease both; }
+.nx-cat-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 420px;
+}
+.nx-cat-item {
+  font-size: 19px;
+  font-weight: 600;
+  color: #b7b7c0;
+  padding: 4px 12px;
+  transition: color 0.14s, transform 0.14s;
+}
+.nx-cat-item:hover, .nx-cat-item.active { color: #fff; font-weight: 850; transform: scale(1.06); }
+.nx-cat-close {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + var(--safe-bottom));
+  transform: translateX(-50%);
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #000000;
+  font-size: 24px;
+  display: grid; place-items: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+}
+
+/* ===== DETAIL MODAL (Matches Screenshot 4: Blade Runner 2049 & Regular Show!) ===== */
+.nx-detail-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  background: rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(8px);
+  overflow-y: auto;
+}
+@media (min-width: 720px) { .nx-detail-backdrop { padding: 26px 16px; } }
+.nx-detail-backdrop.show { display: flex; justify-content: center; align-items: flex-start; }
+.nx-detail-sheet {
+  width: min(860px, 100%);
+  min-height: 100vh;
+  background: #141416;
+  position: relative;
+  overflow: hidden;
+  animation: modalRise 0.25s ease both;
+}
+@media (min-width: 720px) {
+  .nx-detail-sheet { min-height: auto; border-radius: 14px; border: 1px solid #2c2c34; box-shadow: 0 30px 90px #000; }
+}
+@keyframes modalRise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.nx-detail-media {
+  position: relative;
+  height: 250px;
+  background: #1c1c22 center 22% / cover no-repeat;
+}
+@media (min-width: 720px) { .nx-detail-media { height: 350px; } }
+.nx-detail-media::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.4) 0%, transparent 45%, #141416 100%);
+}
+.nx-detail-topbar {
+  position: absolute;
+  top: calc(12px + var(--safe-top)); right: 12px;
+  z-index: 3;
+  display: flex; gap: 8px;
+}
+.nx-round-btn {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: rgba(16, 16, 20, 0.85);
+  color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+.nx-detail-body { padding: 8px 18px 34px; }
+@media (min-width: 720px) { .nx-detail-body { padding: 10px 28px 36px; } }
+.nx-detail-title { margin: 0 0 8px; font-size: clamp(22px, 5vw, 34px); font-weight: 900; }
+.nx-detail-meta {
+  display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+  font-size: 13px; color: #c7c7cf; margin-bottom: 14px;
+}
+.nx-match { color: var(--nx-green); font-weight: 850; }
+.nx-meta-badge { background: #2d2d34; color: #eee; padding: 1.5px 6px; border-radius: 3px; font-size: 11px; font-weight: 700; }
+.nx-stack-btns { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+.nx-detail-desc { margin: 0 0 10px; font-size: 14px; line-height: 1.55; color: #e2e2e8; }
+.nx-detail-credits { font-size: 12px; color: #9a9aa4; line-height: 1.5; margin-bottom: 14px; }
+.nx-detail-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+.nx-action-icon {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 8px; border-radius: 8px;
+  color: #e4e4ea; font-size: 11.5px; font-weight: 600;
+}
+.nx-action-icon:hover { background: rgba(255,255,255,0.06); }
+.nx-action-icon.active { color: var(--nx-red); }
+.nx-action-icon svg { width: 22px; height: 22px; }
+.nx-tabs {
+  display: flex; gap: 22px;
+  border-top: 1px solid #26262e;
+  margin-bottom: 14px;
+}
+.nx-tab-btn {
+  padding: 12px 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #9e9ea8;
+  position: relative;
+}
+.nx-tab-btn.active { color: #fff; }
+.nx-tab-btn.active::before {
+  content: "";
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 3.5px; background: var(--nx-red);
+}
+.nx-ep-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid #222229;
+  cursor: pointer;
+}
+.nx-ep-thumb { width: 112px; aspect-ratio: 16/9; border-radius: 5px; object-fit: cover; background: #222; flex-shrink: 0; }
+.nx-ep-info { flex: 1; min-width: 0; }
+.nx-ep-title { font-size: 13.5px; font-weight: 800; }
+.nx-ep-time { font-size: 11.5px; color: var(--nx-muted); margin-top: 2px; }
+
+/* ===== PLAYER MODAL ===== */
+.nx-player {
+  display: none;
+  position: fixed; inset: 0;
+  z-index: 220;
+  background: #000;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.nx-player.show { display: flex; }
+.nx-player-top {
+  padding: calc(14px + var(--safe-top)) 18px 10px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(180deg, rgba(0,0,0,0.88), transparent);
+  position: relative; z-index: 3;
+}
+.nx-player-stage {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  padding: 0 12px; position: relative; overflow: hidden;
+}
+.nx-player-stage video, .nx-player-stage iframe { width: 100%; height: 100%; max-height: 76vh; border: 0; background: #000; }
+.nx-player-controls {
+  padding: 12px 18px calc(18px + var(--safe-bottom));
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  background: linear-gradient(0deg, rgba(0,0,0,0.9), transparent);
+}
+
+/* ===== WHO'S WATCHING? SCREEN (Matches Screenshot 1!) ===== */
+body.profile-locked { overflow: hidden; }
+body.profile-locked > .nx-topbar,
+body.profile-locked > main,
+body.profile-locked > .nx-bottom-nav,
+body.profile-locked > .nx-footer { display: none !important; }
+
+.nx-profiles-screen {
+  display: none;
+  position: fixed; inset: 0;
+  z-index: 9998;
+  background: #000000;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  overflow-y: auto;
+}
+.nx-profiles-screen.show { display: flex; }
+.nx-profiles-header {
+  position: absolute;
+  top: calc(18px + var(--safe-top));
+  left: 20px; right: 20px;
+  display: flex; align-items: center; justify-content: center;
+}
+.nx-profiles-header h1 { margin: 0; font-size: 20px; font-weight: 700; }
+.nx-edit-btn {
+  position: absolute; right: 0;
+  font-size: 14px; font-weight: 700; color: #fff;
+  padding: 6px 10px;
+}
+.nx-profile-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 26px 28px;
+  justify-content: center;
+  align-items: center;
+  max-width: 580px;
+  width: 100%;
+  margin: 24px auto 0;
+}
+.nx-profile-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  color: #e6e6eb; font-size: 13.5px; font-weight: 600;
+  cursor: pointer;
+}
+.nx-profile-box {
+  width: 112px; height: 112px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #1c1c22;
+  border: 2px solid transparent;
+  display: grid; place-items: center;
+  position: relative;
+  transition: transform 0.16s, border-color 0.16s;
+}
+.nx-profile-tile:hover .nx-profile-box { transform: scale(1.05); border-color: #fff; }
+.nx-profile-box img { width: 100%; height: 100%; object-fit: cover; }
+.nx-profile-box.add { border: 1.5px solid #4c4c56; background: #09090b; font-size: 46px; font-weight: 300; color: #fff; }
+.nx-edit-overlay {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: grid; place-items: center;
+  font-size: 26px; color: #fff;
+}
+
+/* ===== AUTH / PASSWORD MODAL ===== */
+.nx-auth-screen {
+  display: none;
+  position: fixed; inset: 0;
+  z-index: 9999;
+  background: rgba(0,0,0,0.92);
+  backdrop-filter: blur(10px);
+  align-items: center; justify-content: center;
+  padding: 20px; overflow-y: auto;
+}
+.nx-auth-screen.show { display: flex; }
+.nx-auth-box {
+  width: min(410px, 100%);
+  background: #141418;
+  border: 1px solid #30303a;
+  border-radius: 12px;
+  padding: 28px 24px;
+  box-shadow: 0 24px 80px #000;
+}
+.nx-auth-box h2 { margin: 8px 0 6px; font-size: 24px; }
+.nx-auth-box input {
+  width: 100%; min-height: 46px;
+  background: #0a0a0d; border: 1px solid #3a3a44;
+  border-radius: 6px; padding: 11px 12px; color: #fff;
+  margin-top: 10px;
+}
+.nx-avatar-pick { display: flex; gap: 12px; justify-content: center; margin: 14px 0; }
+.nx-avatar-pick label { cursor: pointer; position: relative; }
+.nx-avatar-pick input { position: absolute; opacity: 0; }
+.nx-avatar-pick img {
+  width: 66px; height: 66px; border-radius: 10px; object-fit: cover;
+  border: 2.5px solid #333; transition: border-color 0.16s, transform 0.16s;
+}
+.nx-avatar-pick input:checked + img { border-color: var(--nx-red); transform: scale(1.06); box-shadow: 0 0 18px rgba(229, 9, 20, 0.55); }
+.nx-auth-msg { font-size: 12.5px; color: #ff8c8c; min-height: 18px; margin-top: 8px; }
+
+/* ===== TOAST ===== */
+.nx-toast {
+  position: fixed;
+  left: 50%; bottom: calc(76px + var(--safe-bottom));
+  transform: translate(-50%, 16px);
+  z-index: 300;
+  background: #fff; color: #111;
+  padding: 11px 18px; border-radius: 6px;
+  font-size: 13px; font-weight: 800;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.22s, transform 0.22s;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+}
+.nx-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ===== FOOTER ===== */
+.nx-footer {
+  border-top: 1px solid #1e1e24;
+  margin-top: 32px;
+  padding: 24px 4.5% 32px;
+  color: #8c8c96;
+  font-size: 12px;
+}
+.nx-footer-inner {
+  max-width: 1400px; margin: 0 auto;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+}
+.nx-footer-hc { display: flex; align-items: center; gap: 10px; }
+.nx-footer-hc img { width: 32px; height: 32px; border-radius: 7px; border: 1px solid rgba(0,255,160,0.4); }
+.nx-gold-mini {
+  font-weight: 900;
+  background: linear-gradient(90deg, #ffd700, #fff3b0, #d4941c, #ffd700);
+  background-size: 220% auto;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: goldShine 3.2s linear infinite;
+}
+
+/* ===== ULTRA-CINEMATIC NETZLIX INTRO + GOLDEN HC STUDIO CREDIT ===== */
+#nxIntro {
+  display: none;
+  position: fixed; inset: 0;
+  z-index: 20050;
+  background: #000000;
+  overflow: hidden;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+}
+#nxIntro.show { display: flex; }
+#nxFxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.nx-intro-vignette {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, transparent 35%, rgba(0,0,0,0.88) 100%);
+}
+.nx-intro-ribbons {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background: repeating-linear-gradient(90deg, transparent 0 42px, rgba(229,9,20,0.16) 42px 46px, transparent 46px 96px);
+  opacity: 0;
+}
+#nxIntro.playing .nx-intro-ribbons { animation: ribbonsZoom 1.9s cubic-bezier(0.2, 0.85, 0.2, 1) 0.9s forwards; }
+@keyframes ribbonsZoom {
+  0% { opacity: 0; transform: scaleX(0.4); }
+  40% { opacity: 0.9; transform: scaleX(1.3); }
+  100% { opacity: 0; transform: scaleX(3.2); }
+}
+.nx-intro-skip {
+  position: absolute;
+  top: calc(18px + var(--safe-top)); right: 18px;
+  z-index: 30;
+  padding: 8px 16px; border-radius: 999px;
+  background: rgba(20,20,24,0.75); border: 1px solid rgba(255,255,255,0.28);
+  color: #fff; font-size: 12px; font-weight: 800;
+}
+.nx-intro-skip:hover { background: var(--nx-red); border-color: var(--nx-red); }
+.nx-intro-center { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; }
+.nx-intro-word {
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(64px, 16vw, 152px);
+  font-weight: 950;
+  letter-spacing: -0.075em;
+  line-height: 1;
+  color: #f40612;
+  text-shadow: 0 0 28px rgba(229,9,20,0.75), 0 0 80px rgba(229,9,20,0.45);
+}
+.nx-intro-n {
+  display: inline-block; opacity: 0;
+  transform: scale(0.15) rotate(-10deg);
+}
+#nxIntro.playing .nx-intro-n { animation: nxNIn 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards; }
+@keyframes nxNIn {
+  0% { opacity: 0; transform: scale(0.15) rotate(-12deg); filter: blur(18px); }
+  65% { opacity: 1; transform: scale(1.14) rotate(2deg); filter: blur(0); }
+  100% { opacity: 1; transform: scale(1) rotate(0); filter: blur(0); }
+}
+.nx-intro-rest {
+  display: inline-block; overflow: hidden; max-width: 0; opacity: 0;
+}
+#nxIntro.playing .nx-intro-rest { animation: nxRestIn 0.95s cubic-bezier(0.16, 1, 0.3, 1) 1.05s forwards; }
+@keyframes nxRestIn {
+  0% { max-width: 0; opacity: 0; transform: translateX(22px); filter: blur(8px); }
+  100% { max-width: 6.4em; opacity: 1; transform: translateX(0); filter: blur(0); }
+}
+.nx-intro-flare {
+  width: min(76vw, 520px); height: 3px;
+  margin-top: 8px;
+  background: linear-gradient(90deg, transparent, #ff2a36, #fff, #ff2a36, transparent);
+  box-shadow: 0 0 20px #e50914;
+  transform: scaleX(0); opacity: 0;
+}
+#nxIntro.playing .nx-intro-flare { animation: flareLine 0.85s ease 1.75s forwards; }
+@keyframes flareLine { 0% { opacity: 0; transform: scaleX(0); } 45% { opacity: 1; transform: scaleX(1.1); } 100% { opacity: 0.7; transform: scaleX(1); } }
+.nx-intro-tag {
+  margin-top: 10px;
+  font-size: 11px; letter-spacing: 0.44em; color: #ccc; font-weight: 700;
+  opacity: 0; transform: translateY(10px);
+}
+#nxIntro.playing .nx-intro-tag { animation: tagUp 0.65s ease 2s forwards; }
+@keyframes tagUp { to { opacity: 1; transform: translateY(0); } }
+
+/* GOLDEN SHIMMERING PRODUCED BY (HC) HACKER CORNER STUDIO */
+.hc-credit-box {
+  position: relative; z-index: 10;
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center;
+  padding: 13px 24px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(22, 16, 6, 0.84), rgba(5, 7, 10, 0.9));
+  border: 1px solid rgba(255, 215, 0, 0.42);
+  box-shadow: 0 0 38px rgba(255, 200, 40, 0.25), inset 0 0 20px rgba(255, 215, 0, 0.08);
+  opacity: 0; transform: translateY(20px) scale(0.94);
+  overflow: hidden;
+}
+#nxIntro.playing .hc-credit-box { animation: hcIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) 2.35s forwards; }
+@keyframes hcIn { to { opacity: 1; transform: translateY(0) scale(1); } }
+.hc-logo-ring {
+  width: 62px; height: 62px; border-radius: 13px; padding: 3px;
+  background: linear-gradient(135deg, #ffd700, #00ffa6, #00b8ff, #ffd700);
+  box-shadow: 0 0 22px rgba(255,215,0,0.5), 0 0 16px rgba(0,255,166,0.35);
+  animation: hcPulse 2.2s ease-in-out infinite;
+}
+.hc-logo-ring img { width: 100%; height: 100%; border-radius: 10px; object-fit: cover; }
+@keyframes hcPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+.hc-text { text-align: left; }
+@media (max-width: 480px) { .hc-text { text-align: center; } }
+.hc-kicker {
+  font-size: 10.5px; font-weight: 800; letter-spacing: 0.32em; text-transform: uppercase;
+  background: linear-gradient(90deg, #e8c15e, #fff8cc, #c9921a, #e8c15e);
+  background-size: 240% auto;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: goldShine 2.5s linear infinite;
+}
+.hc-main {
+  font-size: clamp(16px, 4.2vw, 23px);
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  background: linear-gradient(110deg, #b8860b 0%, #ffd700 22%, #fff8c9 40%, #ffb703 55%, #fff3b0 72%, #ffd700 100%);
+  background-size: 260% auto;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.55));
+  animation: goldShine 2.1s linear infinite;
+}
+@keyframes goldShine { 0% { background-position: 0% center; } 100% { background-position: 260% center; } }
+.hc-star {
+  position: absolute; color: #fff3b0; font-size: 13px;
+  text-shadow: 0 0 10px #ffd700; pointer-events: none;
+  animation: starTwinkle 1.7s ease-in-out infinite;
+}
+.hc-star.s1 { top: 6px; left: 10px; }
+.hc-star.s2 { top: 8px; right: 14px; animation-delay: 0.5s; }
+.hc-star.s3 { bottom: 6px; right: 20%; animation-delay: 1s; }
+@keyframes starTwinkle { 0%, 100% { opacity: 0.25; transform: scale(0.75); } 50% { opacity: 1; transform: scale(1.25); } }
+
+.nx-intro-fade {
+  position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 25;
+}
+#nxIntro.playing .nx-intro-fade { animation: introFadeEnd 0.7s ease 5.1s forwards; }
+@keyframes introFadeEnd { to { opacity: 1; } }
+
+.nx-empty { padding: 38px 16px; text-align: center; color: var(--nx-muted); }
+.nx-loader { padding: 54px 20px; text-align: center; color: var(--nx-muted); }
+.nx-spinner { width: 28px; height: 28px; border: 3px solid #333; border-top-color: var(--nx-red); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- ===== TOP BAR ===== -->
+<header class="nx-topbar" id="topbar">
+  <button class="nx-brand-wrap" id="brandHomeBtn" type="button">
+    <span class="nx-n-mark">N</span>
+    <span class="nx-for-title" id="forProfileTitle">For You</span>
+  </button>
+
+  <nav class="nx-desk-nav" id="desktopNav" aria-label="Main">
+    <button class="active" data-tab="home" type="button">Home</button>
+    <button data-tab="hot" type="button">New &amp; Hot</button>
+    <button data-tab="search" type="button">Search</button>
+    <button data-tab="my" type="button">My NETZLIX</button>
+  </nav>
+
+  <div class="nx-topbar-actions">
+    <button class="nx-icon-btn" id="replayIntroBtn" type="button" title="Replay Intro" aria-label="Replay Intro">✦</button>
+    <button class="nx-icon-btn" id="castBtn" type="button" title="Cast to TV" aria-label="Cast">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><line x1="2" y1="20" x2="2.01" y2="20"/></svg>
+    </button>
+    <button class="nx-icon-btn" id="headerSearchBtn" type="button" title="Search" aria-label="Search">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    </button>
+    <button class="nx-mini-avatar" id="headerProfileBtn" type="button" title="Switch Profile" aria-label="Profile">N</button>
+  </div>
+</header>
+
+<main>
+  <!-- ===== HOME VIEW ===== -->
+  <section id="view-home" class="nx-view active">
+    <div class="nx-hero-zone" id="heroZone">
+      <div class="nx-pill-row" id="pillRow">
+        <button class="nx-pill nx-pill-x hidden" id="clearFilterBtn" type="button" aria-label="Clear filter">✕</button>
+        <button class="nx-pill" data-type="Series" type="button">Series</button>
+        <button class="nx-pill" data-type="Movie" type="button">Films</button>
+        <button class="nx-pill" id="openCategoriesBtn" type="button">Categories ▾</button>
+      </div>
+
+      <div class="nx-hero-card-wrap">
+        <article class="nx-hero-card" id="heroCard">
+          <div class="nx-hero-content">
+            <div class="nx-hero-n-series" id="heroSeriesTag"><b>N</b> <span>SERIES</span></div>
+            <img class="nx-hero-logo hidden" id="heroLogo" alt="">
+            <h1 class="nx-hero-title" id="heroTitle">NETZLIX</h1>
+            <div class="nx-hero-tags" id="heroTags">Trending • Drama • Thriller</div>
+            <p class="nx-hero-desc" id="heroDesc">Your movies and series, all in one cinematic app.</p>
+            <div class="nx-hero-btns">
+              <button class="nx-btn nx-btn-white" id="heroPlayBtn" type="button">▶ Play</button>
+              <button class="nx-btn nx-btn-dark" id="heroListBtn" type="button">＋ My List</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="nx-container" id="homeRows">
+      <div class="nx-loader"><div class="nx-spinner"></div>Loading NETZLIX catalogue…</div>
+    </div>
+  </section>
+
+  <!-- ===== SEARCH VIEW (Matches Screenshot 5: Films & TV 3-column grid!) ===== -->
+  <section id="view-search" class="nx-view">
+    <div class="nx-container">
+      <div class="nx-search-header">
+        <button class="nx-icon-btn" id="searchBackBtn" type="button" aria-label="Back">‹</button>
+        <div class="nx-search-field">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b9ba6" stroke-width="2.3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="searchInput" type="search" placeholder="Search games, shows, movies…" aria-label="Search NETZLIX">
+          <button id="searchClearBtn" type="button" hidden style="color:#9b9ba6;font-size:17px">✕</button>
+        </div>
+      </div>
+      <div id="searchHeading" style="font-size:17px;font-weight:850;margin:8px 0 6px">Films &amp; TV</div>
+      <div id="searchGrid" class="nx-grid-3"></div>
+    </div>
+  </section>
+
+  <!-- ===== NEW & HOT VIEW ===== -->
+  <section id="view-hot" class="nx-view">
+    <div class="nx-container">
+      <h2 style="font-size:22px;font-weight:900;margin:16px 0 12px">New &amp; Hot</h2>
+      <div id="hotFeed"></div>
+    </div>
+  </section>
+
+  <!-- ===== MY NETZLIX VIEW ===== -->
+  <section id="view-my" class="nx-view">
+    <div class="nx-container">
+      <div class="nx-my-hero">
+        <div class="nx-my-avatar" id="myAvatarBox">N</div>
+        <h2 id="myProfileName" style="margin:0;font-size:22px;font-weight:900">NETZLIX Member</h2>
+        <div style="display:flex;gap:10px">
+          <button class="nx-btn nx-btn-dark" id="mySwitchProfileBtn" type="button" style="min-height:36px;padding:7px 14px;font-size:13px">Switch Profile</button>
+          <button class="nx-btn nx-btn-dark" id="myReplayBtn" type="button" style="min-height:36px;padding:7px 14px;font-size:13px">✦ Intro</button>
+        </div>
+      </div>
+
+      <button class="nx-my-menu-item" id="myRefreshBtn" type="button"><span>↻ Refresh Google Sheets Catalog</span><span style="color:var(--nx-muted)">›</span></button>
+      <div id="myDownloadsSection" class="nx-section"></div>
+      <div id="myListSection" class="nx-section"></div>
+      <div id="myLikedSection" class="nx-section"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="nx-footer">
+  <div class="nx-footer-inner">
+    <div>
+      <strong style="color:#fff">NETZLIX</strong> · Your entertainment universe<br>
+      <span id="updatedText">Live Google Sheets catalog</span><br>
+      © 2026 NETZLIX. All Rights Reserved.
+    </div>
+    <div class="nx-footer-hc">
+      <img src="data:image/webp;base64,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" alt="HC Hacker Corner Studio">
+      <div>
+        <div style="font-size:10px;letter-spacing:1.2px;text-transform:uppercase">Produced by</div>
+        <div class="nx-gold-mini">(HC) Hacker Corner studio</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== MOBILE BOTTOM NAV (Home | New & Hot | My NETZLIX) ===== -->
+<nav class="nx-bottom-nav" id="bottomNav" aria-label="Bottom Navigation">
+  <button class="nx-bnav-btn active" data-tab="home" type="button">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 11h2.5v9h5v-6h4v6h5v-9h2.5L12 3z"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="nx-bnav-btn" data-tab="hot" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 9h6M7 13h4"/><path d="M21 8v10a2 2 0 0 1-2 2H8"/></svg>
+    <span>New &amp; Hot</span>
+  </button>
+  <button class="nx-bnav-btn" data-tab="my" type="button">
+    <div class="nx-bnav-avatar" id="bnavAvatar"></div>
+    <span>My NETZLIX</span>
+  </button>
+</nav>
+
+<!-- ===== FULLSCREEN CATEGORIES OVERLAY ===== -->
+<div id="catOverlay" class="nx-cat-overlay" role="dialog" aria-modal="true" aria-label="Categories">
+  <div class="nx-cat-list" id="catList"></div>
+  <button class="nx-cat-close" id="catCloseBtn" type="button" aria-label="Close categories">✕</button>
+</div>
+
+<!-- ===== DETAIL MODAL (Matches Screenshot 4!) ===== -->
+<div id="detailBackdrop" class="nx-detail-backdrop" role="dialog" aria-modal="true" aria-label="Title details">
+  <article class="nx-detail-sheet">
+    <div class="nx-detail-media" id="detailMedia">
+      <div class="nx-detail-topbar">
+        <button class="nx-round-btn" id="detailCastBtn" type="button" aria-label="Cast">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16.1A5 5 0 0 1 5.9 20M2 12.05A9 9 0 0 1 9.95 20M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><line x1="2" y1="20" x2="2.01" y2="20"/></svg>
+        </button>
+        <button class="nx-round-btn" id="detailCloseBtn" type="button" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="nx-detail-body">
+      <h1 class="nx-detail-title" id="detailTitle"></h1>
+      <div class="nx-detail-meta" id="detailMeta"></div>
+      <div class="nx-stack-btns">
+        <button class="nx-btn nx-btn-white" id="detailPlayBtn" type="button">▶ Play</button>
+        <button class="nx-btn nx-btn-dark" id="detailDownloadBtn" type="button">↓ Download</button>
+      </div>
+      <p class="nx-detail-desc" id="detailDesc"></p>
+      <div class="nx-detail-credits" id="detailCredits"></div>
+      <div class="nx-detail-actions">
+        <button class="nx-action-icon" id="detailListBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          <span>My List</span>
+        </button>
+        <button class="nx-action-icon" id="detailRateBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/></svg>
+          <span>Rate</span>
+        </button>
+        <button class="nx-action-icon" id="detailShareBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          <span>Share</span>
+        </button>
+      </div>
+      <div class="nx-tabs" id="detailTabs">
+        <button class="nx-tab-btn active" data-dtab="more" type="button">More Like This</button>
+        <button class="nx-tab-btn" data-dtab="episodes" type="button">Episodes / Trailer</button>
+      </div>
+      <div id="detailTabBody"></div>
+    </div>
+  </article>
+</div>
+
+<!-- ===== PLAYER MODAL ===== -->
+<div id="playerModal" class="nx-player" role="dialog" aria-modal="true" aria-label="NETZLIX Player">
+  <div class="nx-player-top">
+    <b id="playerTitle" style="font-size:15px">NETZLIX Player</b>
+    <button class="nx-round-btn" id="playerCloseBtn" type="button" aria-label="Close">✕</button>
+  </div>
+  <div class="nx-player-stage" id="playerStage"></div>
+  <div class="nx-player-controls">
+    <div style="display:flex;gap:8px">
+      <button class="nx-btn nx-btn-dark" id="playerSkipIntroBtn" type="button" style="min-height:36px;padding:7px 14px;font-size:12.5px">Skip Intro ⏭</button>
+      <button class="nx-btn nx-btn-dark" id="playerFsBtn" type="button" style="min-height:36px;padding:7px 14px;font-size:12.5px">⛶ Fullscreen</button>
+    </div>
+    <span style="font-size:12px;color:#aaa">NETZLIX HD Stream</span>
+  </div>
+</div>
+
+<!-- ===== WHO'S WATCHING? SCREEN (Matches Screenshot 1!) ===== -->
+<div id="profilesScreen" class="nx-profiles-screen" role="dialog" aria-modal="true" aria-label="Who's watching?">
+  <div class="nx-profiles-header">
+    <h1>Who's watching?</h1>
+    <button class="nx-edit-btn" id="editProfilesBtn" type="button">Edit</button>
+  </div>
+  <div class="nx-profile-grid" id="profileGrid"></div>
+  <div style="margin-top:42px;display:flex;align-items:center;gap:10px;opacity:0.92">
+    <img src="data:image/webp;base64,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" alt="HC" style="width:28px;height:28px;border-radius:7px;border:1px solid rgba(255,215,0,0.45)">
+    <span class="nx-gold-mini" style="font-size:12.5px">Produced by (HC) Hacker Corner studio</span>
+  </div>
+</div>
+
+<!-- ===== AUTH / PASSWORD MODAL ===== -->
+<div id="authScreen" class="nx-auth-screen" role="dialog" aria-modal="true">
+  <div class="nx-auth-box">
+    <div style="font-size:28px;font-weight:950;letter-spacing:-1.4px;color:var(--nx-red)">NETZLIX</div>
+    <h2 id="authTitle">Create Profile</h2>
+    <p id="authSub" style="margin:0 0 8px;color:var(--nx-muted);font-size:13px">Add a profile name, email, password, and avatar.</p>
+    <form id="authForm">
+      <input id="authName" type="text" placeholder="Profile name (e.g. Axel)" maxlength="18">
+      <input id="authEmail" type="email" placeholder="Email address" autocomplete="email" required>
+      <input id="authPassword" type="password" placeholder="Password (min 6 chars)" minlength="6" required>
+      <div class="nx-avatar-pick" id="authAvatarPick">
+        <label><input type="radio" name="nxAv" value="0" checked><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJhixZ-PE_Q84pEwXqY8Jd8EBNoa_89hp-_co6wouGN-DnvsfSr84vEHc&s=10" alt="Avatar 1"></label>
+        <label><input type="radio" name="nxAv" value="1"><img src="https://i.pinimg.com/564x/a4/c6/5f/a4c65f709d4c0cb1b4329c12beb9cd78.jpg" alt="Avatar 2"></label>
+        <label><input type="radio" name="nxAv" value="2"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTS_8qBPCqAzkTGqm3A8JttTSHdxULb3ItBUz_k1vgy1u6dmhkf6-6oT8M&s=10" alt="Avatar 3"></label>
+      </div>
+      <button class="nx-btn nx-btn-red" id="authSubmitBtn" type="submit" style="width:100%;margin-top:8px">Save Profile</button>
+      <button class="nx-btn nx-btn-dark" id="authCancelBtn" type="button" style="width:100%;margin-top:8px">Cancel</button>
+      <div class="nx-auth-msg" id="authMsg"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== PIN/PASSWORD UNLOCK MODAL (No native prompt!) ===== -->
+<div id="unlockScreen" class="nx-auth-screen" role="dialog" aria-modal="true">
+  <div class="nx-auth-box">
+    <div style="font-size:26px;font-weight:950;letter-spacing:-1.2px;color:var(--nx-red)">NETZLIX</div>
+    <h2 id="unlockTitle">Unlock Profile</h2>
+    <p id="unlockSub" style="margin:0 0 8px;color:var(--nx-muted);font-size:13px">Enter your password to continue.</p>
+    <form id="unlockForm">
+      <input id="unlockPassword" type="password" placeholder="Password" autocomplete="current-password" required>
+      <button class="nx-btn nx-btn-red" type="submit" style="width:100%;margin-top:12px">Unlock &amp; Watch</button>
+      <button class="nx-btn nx-btn-dark" id="unlockCancelBtn" type="button" style="width:100%;margin-top:8px">Back</button>
+      <div class="nx-auth-msg" id="unlockMsg"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== ULTRA-CINEMATIC NETZLIX INTRO + GOLDEN HC STUDIO CREDIT ===== -->
+<div id="nxIntro" role="dialog" aria-label="NETZLIX Intro">
+  <canvas id="nxFxCanvas"></canvas>
+  <div class="nx-intro-vignette" aria-hidden="true"></div>
+  <div class="nx-intro-ribbons" aria-hidden="true"></div>
+  <button class="nx-intro-skip" id="skipIntroBtn" type="button">Skip Intro ⏭</button>
+
+  <div class="nx-intro-center">
+    <div class="nx-intro-word">
+      <span class="nx-intro-n">N</span><span class="nx-intro-rest">ETZLIX</span>
+    </div>
+    <div class="nx-intro-flare" aria-hidden="true"></div>
+    <div class="nx-intro-tag">YOUR ENTERTAINMENT UNIVERSE</div>
+  </div>
+
+  <!-- GOLDEN SHIMMERING PRODUCED BY (HC) HACKER CORNER STUDIO + LOGO -->
+  <div class="hc-credit-box">
+    <span class="hc-star s1" aria-hidden="true">✦</span>
+    <span class="hc-star s2" aria-hidden="true">✦</span>
+    <span class="hc-star s3" aria-hidden="true">✧</span>
+    <div class="hc-logo-ring">
+      <img src="data:image/webp;base64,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" alt="HC Hacker Corner Studio Logo">
+    </div>
+    <div class="hc-text">
+      <div class="hc-kicker">Produced by</div>
+      <div class="hc-main">(HC) Hacker Corner studio</div>
+    </div>
+  </div>
+
+  <div class="nx-intro-fade" aria-hidden="true"></div>
+</div>
+
+<div class="nx-toast" id="toast"></div>
+
+<script>
+"use strict";
+const SHEET_ID = "17xeiQGg_k8u-O50NA2dceMXATAkV0Qc8X6y4BTOyYdc";
+const SHEET_GID = "0";
+const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`;
+const SHEET_GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?gid=${SHEET_GID}`;
+const REFRESH_MS = 5 * 60 * 1000;
+const AVATAR_URLS = [
+  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJhixZ-PE_Q84pEwXqY8Jd8EBNoa_89hp-_co6wouGN-DnvsfSr84vEHc&s=10",
+  "https://i.pinimg.com/564x/a4/c6/5f/a4c65f709d4c0cb1b4329c12beb9cd78.jpg",
+  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTS_8qBPCqAzkTGqm3A8JttTSHdxULb3ItBUz_k1vgy1u6dmhkf6-6oT8M&s=10"
+];
+const HERO_TINTS = ["#3a1a28", "#10323c", "#2d2214", "#1b263b", "#35141a", "#173026"];
+const USERS_KEY = "netzlix_v2_users";
+const CACHE_KEY = "netzlix_v2_catalog_cache";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function validUrl(u) { try { const x = new URL(String(u || "").trim()); return ["http:", "https:"].includes(x.protocol) ? x.href : ""; } catch { return ""; } }
+function loadJson(k, fb) { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v === null ? fb : v; } catch { return fb; } }
+function saveJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(window._tTimer); window._tTimer = setTimeout(() => t.classList.remove("show"), 2600); }
+
+let catalog = [];
+let featured = null;
+let currentTab = "home";
+let filterType = "";
+let filterGenre = "";
+let activeProfileEmail = null;
+let editMode = false;
+let pendingUnlockEmail = null;
+let currentDetailItem = null;
+let detailTab = "more";
+
+function userStoreKey(k) { return "netzlix_v2:" + (activeProfileEmail || "guest") + ":" + k; }
+function getList(k) { return loadJson(userStoreKey(k), []); }
+function setList(k, v) { saveJson(userStoreKey(k), v); }
+
+/* ===== PASSWORD HASHING (with safe fallback) ===== */
+async function hashPw(pw, salt) {
+  try {
+    if (window.crypto?.subtle) {
+      const enc = new TextEncoder();
+      const key = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
+      const s = Uint8Array.from(atob(salt), c => c.charCodeAt(0));
+      const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: s, iterations: 90000, hash: "SHA-256" }, key, 256);
+      return btoa(String.fromCharCode(...new Uint8Array(bits)));
+    }
+  } catch {}
+  let h = 2166136261;
+  const str = salt + ":" + pw;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return "fb:" + (h >>> 0).toString(16);
+}
+function makeSalt() {
+  try { return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))); }
+  catch { return btoa(String(Date.now()) + Math.random()); }
+}
+
+/* ===== GOOGLE SHEETS LOADER ===== */
+function parseCSV(text) {
+  const rows = []; let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) { if (c === '"' && text[i+1] === '"') { cell += '"'; i++; } else if (c === '"') quoted = false; else cell += c; }
+    else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell.replace(/\r$/, "")); if (row.some(x => x.trim())) rows.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  row.push(cell.replace(/\r$/, "")); if (row.some(x => x.trim())) rows.push(row);
+  return rows;
+}
+function normalizeRows(rows) {
+  if (!rows.length) return [];
+  const start = /title/i.test(rows[0][0] || "") ? 1 : 0;
+  return rows.slice(start).map((r, i) => ({
+    id: i + "-" + (r[0] || "").trim(),
+    title: (r[0] || "").trim(),
+    poster: (r[1] || "").trim(),
+    watch: (r[2] || "").trim(),
+    genre: (r[3] || "").trim(),
+    rank: Number(r[4]) || 9999,
+    banner: (r[5] || "").trim(),
+    description: (r[6] || "").trim(),
+    quality: (r[7] || "").trim(),
+    type: /series|tv|show/i.test(r[8] || "") ? "Series" : /movie|film/i.test(r[8] || "") ? "Movie" : (r[8] || "").trim(),
+    imdb: (r[9] || "").trim(),
+    cast: (r[10] || "").trim(),
+    duration: (r[11] || "").trim(),
+    director: (r[12] || "").trim(),
+    releaseDate: (r[13] || "").trim(),
+    ageRating: (r[14] || "").trim(),
+    language: (r[15] || "").trim(),
+    trailer: (r[16] || "").trim(),
+    logo: (r[17] || "").trim()
+  })).filter(x => x.title);
+}
+function loadSheetViaJSONP() {
+  return new Promise((resolve, reject) => {
+    const cb = "NETZLIX_GVIZ_CB";
+    let done = false;
+    const script = document.createElement("script");
+    const finish = (err, val) => {
+      if (done) return; done = true; clearTimeout(timer); script.remove();
+      try { delete window[cb]; } catch {}
+      err ? reject(err) : resolve(val);
+    };
+    const timer = setTimeout(() => finish(new Error("Google Sheets timed out.")), 16000);
+    window[cb] = res => {
+      if (!res || res.status === "error") { finish(new Error(res?.errors?.[0]?.detailed_message || "Sheet not readable.")); return; }
+      const rows = (res.table?.rows || []).map(row => (row.c || []).map(cell => cell ? (cell.f ?? cell.v ?? "") : "").map(v => v instanceof Date ? v.toISOString() : String(v)));
+      finish(null, rows);
+    };
+    script.onerror = () => finish(new Error("Could not reach Google Sheets."));
+    script.src = `${SHEET_GVIZ_URL}&tqx=${encodeURIComponent("out:json;responseHandler:" + cb)}&_=${Date.now()}`;
+    document.head.appendChild(script);
+  });
+}
+async function loadCatalog(notify = false) {
+  try {
+    let rows;
+    try { rows = await loadSheetViaJSONP(); }
+    catch {
+      const r = await fetch(SHEET_CSV_URL + "&_=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      rows = parseCSV(await r.text());
+    }
+    const items = normalizeRows(rows);
+    if (!items.length) throw new Error("No rows found in Google Sheet.");
+    catalog = items;
+    saveJson(CACHE_KEY, items);
+    $("updatedText").textContent = "Updated: " + new Date().toLocaleTimeString();
+    renderAll();
+    if (notify) toast("Refreshed " + catalog.length + " titles");
+  } catch (e) {
+    const cached = loadJson(CACHE_KEY, []);
+    if (cached.length) {
+      catalog = cached;
+      renderAll();
+      if (notify) toast("Offline: showing saved catalog");
+    } else {
+      $("homeRows").innerHTML = `<div class="nx-empty"><h3>Could not load NETZLIX catalogue</h3><p>${esc(e.message)}</p><button class="nx-btn nx-btn-red" id="retryBtn" type="button" style="margin-top:12px">Retry</button></div>`;
+      $("retryBtn")?.addEventListener("click", () => loadCatalog(true));
+    }
+  }
+}
+
+/* ===== CARD HELPERS ===== */
+function dateVal(s) { const d = Date.parse(s); return Number.isNaN(d) ? 0 : d; }
+function byRank(arr) { return [...arr].sort((a, b) => a.rank - b.rank); }
+function genreTokens(s) { return String(s || "").split(/[,|/]/).map(x => x.trim()).filter(Boolean); }
+function cardHtml(item, opts = {}) {
+  const img = validUrl(item.poster) || validUrl(item.banner);
+  const badge = opts.badge || (dateVal(item.releaseDate) > Date.now() - 180 * 864e5 ? "Recently added" : "");
+  const prog = opts.progress || 0;
+  return `
+    <article class="nx-card ${opts.tall ? "tall" : ""}" data-id="${esc(item.id)}" role="button" tabindex="0">
+      ${img ? `<img loading="lazy" src="${esc(img)}" alt="${esc(item.title)}" onerror="this.remove()">` : `<div class="nx-card-fallback">${esc(item.title)}</div>`}
+      ${opts.showN ? `<span class="nx-card-n">N</span>` : ""}
+      ${badge ? `<span class="nx-card-badge">${esc(badge)}</span>` : ""}
+      ${prog ? `<div class="nx-card-prog"><i style="width:${prog}%"></i></div>` : ""}
+    </article>`;
+}
+function rowHtml(title, items, opts = {}) {
+  if (!items.length) return "";
+  const inner = opts.ranked
+    ? items.map((x, i) => `<div class="nx-rank-card" data-id="${esc(x.id)}"><span class="nx-rank-num">${i + 1}</span>${cardHtml(x, { showN: true, badge: i < 2 ? "New season" : "" })}</div>`).join("")
+    : items.map(x => cardHtml(x, opts)).join("");
+  return `<section class="nx-section"><div class="nx-section-head"><h2>${esc(title)}</h2></div><div class="nx-row">${inner}</div></section>`;
+}
+function bindCards(root) {
+  root.querySelectorAll("[data-id]").forEach(el => {
+    const open = () => { const item = catalog.find(x => x.id === el.dataset.id); if (item) openDetails(item); };
+    el.addEventListener("click", open);
+    el.addEventListener("keydown", e => { if (e.key === "Enter") open(); });
+  });
+}
+
+/* ===== RENDER HOME ===== */
+function renderHome() {
+  if (!catalog.length) return;
+  let pool = catalog;
+  if (filterType) pool = pool.filter(x => x.type === filterType);
+  if (filterGenre) pool = pool.filter(x => genreTokens(x.genre).some(g => g.toLowerCase() === filterGenre.toLowerCase()));
+  if (!pool.length) pool = catalog;
+
+  $("clearFilterBtn").classList.toggle("hidden", !filterType && !filterGenre);
+  document.querySelectorAll("#pillRow [data-type]").forEach(b => b.classList.toggle("active", b.dataset.type === filterType));
+  $("openCategoriesBtn").textContent = (filterGenre || "Categories") + " ▾";
+  $("openCategoriesBtn").classList.toggle("active", !!filterGenre);
+
+  featured = byRank(pool).find(x => x.poster || x.banner) || pool[0];
+  const tint = HERO_TINTS[Math.abs(featured.title.length) % HERO_TINTS.length];
+  $("heroZone").style.setProperty("--hero-tint", tint);
+  const bgImg = validUrl(window.innerWidth >= 860 ? (featured.banner || featured.poster) : (featured.poster || featured.banner));
+  $("heroCard").style.backgroundImage = bgImg ? `url("${bgImg}")` : "";
+  $("heroSeriesTag").innerHTML = `<b>N</b> <span>${esc((featured.type || "FEATURE").toUpperCase())}</span>`;
+  const logo = validUrl(featured.logo);
+  $("heroLogo").classList.toggle("hidden", !logo);
+  $("heroTitle").classList.toggle("hidden", !!logo);
+  if (logo) $("heroLogo").src = logo;
+  $("heroTitle").textContent = featured.title;
+  $("heroTags").textContent = genreTokens(featured.genre).slice(0, 3).join(" • ") || featured.type;
+  $("heroDesc").textContent = featured.description || "Stream now on NETZLIX.";
+  const saved = getList("mylist").includes(featured.id);
+  $("heroListBtn").textContent = saved ? "✓ My List" : "＋ My List";
+
+  const movies = pool.filter(x => x.type === "Movie");
+  const series = pool.filter(x => x.type === "Series");
+  const hist = getList("history").map(h => pool.find(x => x.id === h.id)).filter(Boolean);
+  const genres = [...new Set(catalog.flatMap(x => genreTokens(x.genre)))].sort((a, b) => a.localeCompare(b));
+
+  let html = "";
+  if (hist.length) html += rowHtml("Continue Watching", hist.slice(0, 12), { progress: 42 });
+  html += rowHtml("Popular on NETZLIX", byRank(pool).slice(0, 18), { showN: true });
+  html += rowHtml("Only on NETZLIX", byRank(pool).slice(4, 16), { tall: true, showN: true });
+  if (series.length) html += rowHtml("Top 10 TV Programmes Today", byRank(series).slice(0, 10), { ranked: true });
+  if (movies.length) html += rowHtml("Top 10 Movies Today", byRank(movies).slice(0, 10), { ranked: true });
+  genres.slice(0, 8).forEach(g => {
+    const items = pool.filter(x => genreTokens(x.genre).some(v => v.toLowerCase() === g.toLowerCase())).slice(0, 16);
+    html += rowHtml(g, items);
+  });
+  $("homeRows").innerHTML = html || `<div class="nx-empty">No matching titles.</div>`;
+  bindCards($("homeRows"));
+}
+
+/* ===== SEARCH ===== */
+function renderSearch() {
+  const q = $("searchInput").value.trim().toLowerCase();
+  $("searchClearBtn").hidden = !q;
+  const list = q
+    ? catalog.filter(x => [x.title, x.genre, x.cast, x.director, x.language, x.type].join(" ").toLowerCase().includes(q))
+    : byRank(catalog).slice(0, 24);
+  $("searchHeading").textContent = q ? `Results for "${$("searchInput").value.trim()}" (${list.length})` : "Films & TV";
+  $("searchGrid").innerHTML = list.length ? list.map(x => cardHtml(x, { showN: x.rank <= 10 })).join("") : `<div class="nx-empty" style="grid-column:1/-1">No matches found.</div>`;
+  bindCards($("searchGrid"));
+}
+
+/* ===== NEW & HOT ===== */
+function renderHot() {
+  const reminders = getList("reminders");
+  const list = [...catalog].sort((a, b) => dateVal(b.releaseDate) - dateVal(a.releaseDate) || a.rank - b.rank).slice(0, 15);
+  $("hotFeed").innerHTML = list.map(item => {
+    const img = validUrl(item.banner) || validUrl(item.poster);
+    const rem = reminders.includes(item.id);
+    return `
+      <article class="nx-hot-card">
+        ${img ? `<img class="nx-hot-banner" loading="lazy" src="${esc(img)}" alt="${esc(item.title)}">` : ""}
+        <div class="nx-hot-body">
+          <div style="font-size:11px;font-weight:800;color:var(--nx-red);margin-bottom:4px">${esc(item.releaseDate || "TRENDING NOW")} • ${esc(item.type || "FEATURE")}</div>
+          <h3 class="nx-hot-title">${esc(item.title)}</h3>
+          <p class="nx-hot-desc">${esc((item.description || "").slice(0, 180))}</p>
+          <div class="nx-hot-actions">
+            <button class="nx-btn nx-btn-white" data-hplay="${esc(item.id)}" type="button" style="min-height:36px;padding:7px 14px;font-size:13px">▶ Play</button>
+            <button class="nx-btn nx-btn-dark" data-hrem="${esc(item.id)}" type="button" style="min-height:36px;padding:7px 14px;font-size:13px">${rem ? "✓ Reminded" : "🔔 Remind Me"}</button>
+          </div>
+        </div>
+      </article>`;
+  }).join("");
+  $("hotFeed").querySelectorAll("[data-hplay]").forEach(b => b.addEventListener("click", () => { const it = catalog.find(x => x.id === b.dataset.hplay); if (it) openPlayer(it); }));
+  $("hotFeed").querySelectorAll("[data-hrem]").forEach(b => b.addEventListener("click", () => {
+    const r = getList("reminders");
+    const next = r.includes(b.dataset.hrem) ? r.filter(x => x !== b.dataset.hrem) : [...r, b.dataset.hrem];
+    setList("reminders", next);
+    toast(next.includes(b.dataset.hrem) ? "Reminder set!" : "Reminder removed");
+    renderHot();
+  }));
+}
+
+/* ===== MY NETZLIX ===== */
+function renderMy() {
+  const users = loadJson(USERS_KEY, {});
+  const u = users[activeProfileEmail];
+  $("myProfileName").textContent = u?.name || (activeProfileEmail ? activeProfileEmail.split("@")[0] : "NETZLIX Member");
+  if (u) $("myAvatarBox").innerHTML = `<img src="${AVATAR_URLS[u.avatar] || AVATAR_URLS[0]}" alt="">`;
+
+  const dl = getList("downloads").map(id => catalog.find(x => x.id === id)).filter(Boolean);
+  const ml = getList("mylist").map(id => catalog.find(x => x.id === id)).filter(Boolean);
+  const lk = getList("likes").map(id => catalog.find(x => x.id === id)).filter(Boolean);
+
+  $("myDownloadsSection").innerHTML = rowHtml("Downloads (" + dl.length + ")", dl, { badge: "Downloaded" });
+  $("myListSection").innerHTML = ml.length ? rowHtml("My List (" + ml.length + ")", ml) : `<div class="nx-empty">Your My List is empty. Tap ＋ My List on any title.</div>`;
+  $("myLikedSection").innerHTML = rowHtml("Titles You've Liked", lk);
+  bindCards($("view-my"));
+}
+
+function renderAll() {
+  if (currentTab === "home") renderHome();
+  if (currentTab === "search") renderSearch();
+  if (currentTab === "hot") renderHot();
+  if (currentTab === "my") renderMy();
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".nx-view").forEach(v => v.classList.toggle("active", v.id === "view-" + tab));
+  document.querySelectorAll("#desktopNav button, #bottomNav .nx-bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (tab === "search") setTimeout(() => $("searchInput").focus(), 100);
+}
+
+/* ===== CATEGORIES OVERLAY ===== */
+function openCategories() {
+  const genres = [...new Set(catalog.flatMap(x => genreTokens(x.genre)))].sort((a, b) => a.localeCompare(b));
+  $("catList").innerHTML = `<button class="nx-cat-item ${!filterGenre ? "active" : ""}" data-g="" type="button">All Categories</button>` +
+    genres.map(g => `<button class="nx-cat-item ${filterGenre === g ? "active" : ""}" data-g="${esc(g)}" type="button">${esc(g)}</button>`).join("");
+  $("catList").querySelectorAll("[data-g]").forEach(b => b.addEventListener("click", () => {
+    filterGenre = b.dataset.g;
+    $("catOverlay").classList.remove("show");
+    renderHome();
+  }));
+  $("catOverlay").classList.add("show");
+}
+
+/* ===== DETAIL MODAL ===== */
+function openDetails(item) {
+  currentDetailItem = item;
+  detailTab = "more";
+  renderDetails(item);
+  $("detailBackdrop").classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+function closeDetails() { $("detailBackdrop").classList.remove("show"); document.body.style.overflow = ""; }
+function renderDetails(item) {
+  const bg = validUrl(item.banner) || validUrl(item.poster);
+  $("detailMedia").style.backgroundImage = bg ? `url("${bg}")` : "";
+  $("detailTitle").textContent = item.title;
+  const matchPct = item.imdb ? Math.min(99, Math.max(78, Math.round(parseFloat(item.imdb) * 10))) : 93;
+  $("detailMeta").innerHTML = `
+    <span class="nx-match">${matchPct}% match</span>
+    ${item.releaseDate ? `<span>${esc(item.releaseDate)}</span>` : ""}
+    ${item.ageRating ? `<span class="nx-meta-badge">${esc(item.ageRating)}</span>` : ""}
+    ${item.duration ? `<span>${esc(item.duration)}</span>` : ""}
+    <span class="nx-meta-badge">${esc(item.quality || "HD")}</span>`;
+  $("detailDesc").textContent = item.description || "No description available.";
+  $("detailCredits").innerHTML = `${item.cast ? `<div><strong>Cast:</strong> ${esc(item.cast)}</div>` : ""}${item.director ? `<div><strong>Director:</strong> ${esc(item.director)}</div>` : ""}`;
+
+  const saved = getList("mylist").includes(item.id);
+  const liked = getList("likes").includes(item.id);
+  const dld = getList("downloads").includes(item.id);
+  $("detailListBtn").classList.toggle("active", saved);
+  $("detailListBtn").querySelector("span").textContent = saved ? "In My List" : "My List";
+  $("detailRateBtn").classList.toggle("active", liked);
+  $("detailRateBtn").querySelector("span").textContent = liked ? "Liked" : "Rate";
+  $("detailDownloadBtn").textContent = dld ? "✓ Downloaded" : "↓ Download";
+
+  document.querySelectorAll("#detailTabs .nx-tab-btn").forEach(t => t.classList.toggle("active", t.dataset.dtab === detailTab));
+  const body = $("detailTabBody");
+  if (detailTab === "more") {
+    const base = genreTokens(item.genre).map(g => g.toLowerCase());
+    const rel = catalog.filter(x => x.id !== item.id && genreTokens(x.genre).some(g => base.includes(g.toLowerCase()))).slice(0, 9);
+    body.innerHTML = rel.length ? `<div class="nx-grid-3">${rel.map(x => cardHtml(x)).join("")}</div>` : `<div class="nx-empty">No similar titles found.</div>`;
+    bindCards(body);
+  } else {
+    const img = validUrl(item.banner) || validUrl(item.poster);
+    body.innerHTML = `
+      <div class="nx-ep-row" id="epPlay1">
+        ${img ? `<img class="nx-ep-thumb" src="${esc(img)}" alt="">` : `<div class="nx-ep-thumb"></div>`}
+        <div class="nx-ep-info"><div class="nx-ep-title">1. ${esc(item.title)}</div><div class="nx-ep-time">${esc(item.duration || "Watch Full Feature")}</div></div>
+        <span style="font-size:20px">▶</span>
+      </div>
+      ${item.trailer ? `<div class="nx-ep-row" id="epTrailer"><div class="nx-ep-info"><div class="nx-ep-title">▷ Official Trailer</div><div class="nx-ep-time">Preview</div></div><span>↗</span></div>` : ""}`;
+    $("epPlay1")?.addEventListener("click", () => openPlayer(item));
+    $("epTrailer")?.addEventListener("click", () => openPlayer({ ...item, watch: item.trailer, title: item.title + " — Trailer" }));
+  }
+}
+
+/* ===== PLAYER ===== */
+function embedUrl(u) {
+  try {
+    const x = new URL(u);
+    if (x.hostname.includes("youtu.be")) return "https://www.youtube-nocookie.com/embed/" + x.pathname.slice(1);
+    if (x.hostname.includes("youtube.com")) return x.searchParams.get("v") ? "https://www.youtube-nocookie.com/embed/" + x.searchParams.get("v") : u;
+    if (x.hostname.includes("vimeo.com")) return "https://player.vimeo.com/video/" + x.pathname.split("/").filter(Boolean).pop();
+  } catch {}
+  return u;
+}
+function openPlayer(item) {
+  closeDetails();
+  const h = getList("history").filter(x => x.id !== item.id);
+  h.unshift({ id: item.id, ts: Date.now() });
+  setList("history", h.slice(0, 20));
+
+  $("playerTitle").textContent = item.title;
+  const stage = $("playerStage");
+  stage.innerHTML = "";
+  const u = validUrl(item.watch);
+  if (!u) {
+    stage.innerHTML = `<div style="text-align:center;color:#ddd"><p>No direct watch URL is listed for this title in your Google Sheet.</p></div>`;
+  } else if (/\.(mp4|webm|ogg|m4v|mov|m3u8)(?:$|\?)/i.test(u)) {
+    const v = document.createElement("video"); v.controls = true; v.autoplay = true; v.playsInline = true; v.src = u;
+    stage.appendChild(v); v.play().catch(() => {});
+  } else if (/youtube\.com|youtu\.be|vimeo\.com/i.test(u)) {
+    const f = document.createElement("iframe"); f.src = embedUrl(u); f.allow = "autoplay; fullscreen; picture-in-picture"; f.allowFullscreen = true;
+    stage.appendChild(f);
+  } else {
+    stage.innerHTML = `<div style="text-align:center;max-width:460px"><p style="color:#ddd;line-height:1.5">This title opens on an external watch page.</p><a class="nx-btn nx-btn-red" href="${esc(u)}" target="_blank" rel="noopener">Open Watch Page ↗</a></div>`;
+  }
+  $("playerModal").classList.add("show");
+}
+function closePlayer() {
+  const v = $("playerStage").querySelector("video");
+  if (v) try { v.pause(); } catch {}
+  $("playerStage").innerHTML = "";
+  $("playerModal").classList.remove("show");
+}
+
+/* ===== PROFILES (WHO'S WATCHING?) ===== */
+function renderProfiles() {
+  const users = loadJson(USERS_KEY, {});
+  const list = Object.values(users);
+  const grid = $("profileGrid");
+  grid.innerHTML = list.map(u => `
+    <button class="nx-profile-tile" data-email="${esc(u.email)}" type="button">
+      <div class="nx-profile-box">
+        <img src="${AVATAR_URLS[u.avatar] || AVATAR_URLS[0]}" alt="${esc(u.name)}">
+        ${editMode ? `<div class="nx-edit-overlay">✕</div>` : ""}
+      </div>
+      <span>${esc(u.name || u.email.split("@")[0])}</span>
+    </button>`).join("") +
+    `<button class="nx-profile-tile" id="addProfileTile" type="button">
+      <div class="nx-profile-box add">＋</div>
+      <span>Add profile</span>
+    </button>`;
+
+  grid.querySelectorAll("[data-email]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const em = btn.dataset.email;
+      if (editMode) {
+        const all = loadJson(USERS_KEY, {});
+        delete all[em]; saveJson(USERS_KEY, all);
+        editMode = false; $("editProfilesBtn").textContent = "Edit";
+        toast("Profile removed"); renderProfiles(); return;
+      }
+      pendingUnlockEmail = em;
+      const u = loadJson(USERS_KEY, {})[em];
+      $("unlockTitle").textContent = "Unlock " + (u?.name || em.split("@")[0]);
+      $("unlockPassword").value = ""; $("unlockMsg").textContent = "";
+      $("unlockScreen").classList.add("show");
+      setTimeout(() => $("unlockPassword").focus(), 100);
+    });
+  });
+  $("addProfileTile").addEventListener("click", () => {
+    $("authName").value = ""; $("authEmail").value = ""; $("authPassword").value = ""; $("authMsg").textContent = "";
+    $("authScreen").classList.add("show");
+  });
+}
+function showProfilesGate() {
+  document.body.classList.add("profile-locked");
+  $("profilesScreen").classList.add("show");
+  renderProfiles();
+}
+function applyActiveProfile(u) {
+  activeProfileEmail = u.email;
+  const display = u.name || u.email.split("@")[0];
+  $("forProfileTitle").textContent = "For " + display;
+  const av = AVATAR_URLS[u.avatar] || AVATAR_URLS[0];
+  $("headerProfileBtn").innerHTML = `<img src="${av}" alt="${esc(display)}">`;
+  $("bnavAvatar").innerHTML = `<img src="${av}" alt="">`;
+  $("profilesScreen").classList.remove("show");
+  $("unlockScreen").classList.remove("show");
+  document.body.classList.remove("profile-locked");
+  playIntro();
+  renderAll();
+}
+
+/* ===== EVENTS ===== */
+$("brandHomeBtn").addEventListener("click", () => switchTab("home"));
+$("headerSearchBtn").addEventListener("click", () => switchTab("search"));
+$("searchBackBtn").addEventListener("click", () => switchTab("home"));
+$("headerProfileBtn").addEventListener("click", showProfilesGate);
+$("mySwitchProfileBtn").addEventListener("click", showProfilesGate);
+$("replayIntroBtn").addEventListener("click", () => playIntro());
+$("myReplayBtn").addEventListener("click", () => playIntro());
+$("castBtn").addEventListener("click", () => toast("Searching for nearby Cast devices…"));
+$("detailCastBtn").addEventListener("click", () => toast("Searching for nearby Cast devices…"));
+$("myRefreshBtn").addEventListener("click", () => loadCatalog(true));
+
+document.querySelectorAll("#desktopNav button, #bottomNav .nx-bnav-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+document.querySelectorAll("#pillRow [data-type]").forEach(b => b.addEventListener("click", () => { filterType = filterType === b.dataset.type ? "" : b.dataset.type; renderHome(); }));
+$("clearFilterBtn").addEventListener("click", () => { filterType = ""; filterGenre = ""; renderHome(); });
+$("openCategoriesBtn").addEventListener("click", openCategories);
+$("catCloseBtn").addEventListener("click", () => $("catOverlay").classList.remove("show"));
+
+$("heroCard").addEventListener("click", e => { if (!e.target.closest("button") && featured) openDetails(featured); });
+$("heroPlayBtn").addEventListener("click", () => { if (featured) openPlayer(featured); });
+$("heroListBtn").addEventListener("click", () => {
+  if (!featured) return;
+  const a = getList("mylist");
+  const next = a.includes(featured.id) ? a.filter(x => x !== featured.id) : [featured.id, ...a];
+  setList("mylist", next);
+  toast(next.includes(featured.id) ? "Added to My List" : "Removed from My List");
+  renderHome();
+});
+
+$("searchInput").addEventListener("input", renderSearch);
+$("searchClearBtn").addEventListener("click", () => { $("searchInput").value = ""; renderSearch(); $("searchInput").focus(); });
+
+$("detailCloseBtn").addEventListener("click", closeDetails);
+$("detailBackdrop").addEventListener("click", e => { if (e.target === $("detailBackdrop")) closeDetails(); });
+$("detailPlayBtn").addEventListener("click", () => { if (currentDetailItem) openPlayer(currentDetailItem); });
+$("detailDownloadBtn").addEventListener("click", () => {
+  if (!currentDetailItem) return;
+  const a = getList("downloads");
+  const next = a.includes(currentDetailItem.id) ? a.filter(x => x !== currentDetailItem.id) : [currentDetailItem.id, ...a];
+  setList("downloads", next);
+  toast(next.includes(currentDetailItem.id) ? "Saved to Downloads" : "Removed from Downloads");
+  renderDetails(currentDetailItem);
+});
+$("detailListBtn").addEventListener("click", () => {
+  if (!currentDetailItem) return;
+  const a = getList("mylist");
+  const next = a.includes(currentDetailItem.id) ? a.filter(x => x !== currentDetailItem.id) : [currentDetailItem.id, ...a];
+  setList("mylist", next);
+  toast(next.includes(currentDetailItem.id) ? "Added to My List" : "Removed from My List");
+  renderDetails(currentDetailItem);
+});
+$("detailRateBtn").addEventListener("click", () => {
+  if (!currentDetailItem) return;
+  const a = getList("likes");
+  const next = a.includes(currentDetailItem.id) ? a.filter(x => x !== currentDetailItem.id) : [currentDetailItem.id, ...a];
+  setList("likes", next);
+  toast(next.includes(currentDetailItem.id) ? "You liked this title!" : "Rating removed");
+  renderDetails(currentDetailItem);
+});
+$("detailShareBtn").addEventListener("click", () => {
+  if (!currentDetailItem) return;
+  const txt = currentDetailItem.title + " — Watch on NETZLIX";
+  navigator.clipboard?.writeText(txt).then(() => toast("Link copied!")).catch(() => toast(txt));
+});
+document.querySelectorAll("#detailTabs .nx-tab-btn").forEach(t => t.addEventListener("click", () => { detailTab = t.dataset.dtab; if (currentDetailItem) renderDetails(currentDetailItem); }));
+
+$("playerCloseBtn").addEventListener("click", closePlayer);
+$("playerSkipIntroBtn").addEventListener("click", () => {
+  const v = $("playerStage").querySelector("video");
+  if (v) v.currentTime = Math.min(v.duration || 90, 90);
+  toast("Intro skipped!");
+});
+$("playerFsBtn").addEventListener("click", () => {
+  const el = $("playerStage").querySelector("video,iframe");
+  el?.requestFullscreen?.().catch(() => {});
+});
+
+$("editProfilesBtn").addEventListener("click", () => { editMode = !editMode; $("editProfilesBtn").textContent = editMode ? "Done" : "Edit"; renderProfiles(); });
+$("authCancelBtn").addEventListener("click", () => $("authScreen").classList.remove("show"));
+$("authForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("authEmail").value.trim().toLowerCase();
+  const name = $("authName").value.trim() || email.split("@")[0];
+  const pw = $("authPassword").value;
+  const av = Number(document.querySelector('input[name="nxAv"]:checked')?.value || 0);
+  if (pw.length < 6) { $("authMsg").textContent = "Password must be at least 6 characters."; return; }
+  const users = loadJson(USERS_KEY, {});
+  if (users[email]) { $("authMsg").textContent = "Profile with this email already exists."; return; }
+  const salt = makeSalt();
+  const hash = await hashPw(pw, salt);
+  users[email] = { email, name, salt, hash, avatar: av };
+  saveJson(USERS_KEY, users);
+  $("authScreen").classList.remove("show");
+  toast("Profile created!");
+  renderProfiles();
+});
+$("unlockCancelBtn").addEventListener("click", () => $("unlockScreen").classList.remove("show"));
+$("unlockForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const users = loadJson(USERS_KEY, {});
+  const u = users[pendingUnlockEmail];
+  if (!u) return;
+  const pw = $("unlockPassword").value;
+  if (await hashPw(pw, u.salt) !== u.hash) { $("unlockMsg").textContent = "Incorrect password."; return; }
+  applyActiveProfile(u);
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { $("catOverlay").classList.remove("show"); closeDetails(); closePlayer(); $("authScreen").classList.remove("show"); $("unlockScreen").classList.remove("show"); }
+  if (e.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) { e.preventDefault(); switchTab("search"); }
+});
+
+/* ===== ULTRA-CINEMATIC INTRO + TUDUM SYNTH ===== */
+let introRaf = 0, introTimer = 0, introAC = null;
+function playTudum() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!introAC) introAC = new AC();
+    if (introAC.state === "suspended") introAC.resume().catch(() => {});
+    const now = introAC.currentTime;
+    const master = introAC.createGain(); master.gain.setValueAtTime(0.8, now); master.connect(introAC.destination);
+    // Double boom ("Tu-dum")
+    [0.2, 0.52].forEach((offset, idx) => {
+      const o = introAC.createOscillator(), g = introAC.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(idx === 0 ? 115 : 95, now + offset);
+      o.frequency.exponentialRampToValueAtTime(32, now + offset + 0.55);
+      g.gain.setValueAtTime(0.001, now + offset); g.gain.linearRampToValueAtTime(idx === 0 ? 0.45 : 0.72, now + offset + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.001, now + offset + 1.1);
+      o.connect(g); g.connect(master); o.start(now + offset); o.stop(now + offset + 1.2);
+    });
+    // Cinematic chord swell
+    [130.8, 196, 261.6, 329.6].forEach(f => {
+      const o = introAC.createOscillator(), fl = introAC.createBiquadFilter(), g = introAC.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(f, now + 0.52);
+      fl.type = "lowpass"; fl.frequency.setValueAtTime(280, now + 0.52); fl.frequency.exponentialRampToValueAtTime(2200, now + 2.1);
+      g.gain.setValueAtTime(0.001, now + 0.52); g.gain.linearRampToValueAtTime(0.055, now + 1.1); g.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
+      o.connect(fl); fl.connect(g); g.connect(master); o.start(now + 0.52); o.stop(now + 4.5);
+    });
+    // Gold sparkle chime
+    [1046.5, 1318.5, 1568, 2093].forEach((f, i) => {
+      const o = introAC.createOscillator(), g = introAC.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(f, now + 2.35 + i * 0.14);
+      g.gain.setValueAtTime(0.0001, now + 2.35 + i * 0.14); g.gain.linearRampToValueAtTime(0.08, now + 2.38 + i * 0.14);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 3.8 + i * 0.14);
+      o.connect(g); g.connect(master); o.start(now + 2.35 + i * 0.14); o.stop(now + 3.9 + i * 0.14);
+    });
+  } catch {}
+}
+function stopIntro() {
+  clearTimeout(introTimer); cancelAnimationFrame(introRaf);
+  $("nxIntro").classList.remove("show", "playing");
+}
+function playIntro() {
+  const stage = $("nxIntro"), canvas = $("nxFxCanvas"), ctx = canvas.getContext("2d");
+  clearTimeout(introTimer); cancelAnimationFrame(introRaf);
+  stage.classList.add("show"); stage.classList.remove("playing"); void stage.offsetWidth; stage.classList.add("playing");
+  const w = canvas.width = window.innerWidth, h = canvas.height = window.innerHeight;
+  const pts = Array.from({ length: 75 }, () => ({
+    x: Math.random() * w, y: Math.random() * h,
+    r: 1 + Math.random() * 2.8, vy: -(0.3 + Math.random() * 0.9),
+    gold: Math.random() > 0.58, a: 0.25 + Math.random() * 0.65
+  }));
+  const draw = () => {
+    if (!stage.classList.contains("show")) return;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of pts) {
+      p.y += p.vy; if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+      ctx.save(); ctx.globalAlpha = p.a;
+      ctx.fillStyle = p.gold ? "#ffd700" : "#e50914";
+      ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+    introRaf = requestAnimationFrame(draw);
+  };
+  draw(); playTudum();
+  introTimer = setTimeout(stopIntro, 5800);
+}
+$("skipIntroBtn").addEventListener("click", stopIntro);
+
+/* ===== BOOT ===== */
+loadCatalog(false);
+setInterval(() => loadCatalog(false), REFRESH_MS);
+showProfilesGate();
+</script>
+</body>
+</html>
